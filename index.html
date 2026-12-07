@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#207f86">
+  <title>BIOKINETIC LAB | Human Movement Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">BK</span>
+      <span>
+        <strong>BIOKINETIC LAB</strong>
+        <small>HUMAN MOVEMENT ANALYSIS</small>
+      </span>
+    </a>
+    <span class="status-pill">● Prototipo académico</span>
+  </header>
+
+  <main class="shell">
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">ANÁLISIS DEL MOVIMIENTO HUMANO</p>
+        <h1>Observa el movimiento.<br>
+          <em>Comprende cómo ocurre.</em>
+        </h1>
+        <p class="intro">
+          Herramienta experimental para registrar y explorar variables
+          del movimiento humano a partir de videos.
+        </p>
+      </div>
+      <div class="hero-symbol"><span>BK</span></div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-panel="capture">Captura</button>
+      <button class="tab" data-panel="analysis">Análisis</button>
+      <button class="tab" data-panel="about">Protocolo y límites</button>
+    </nav>
+
+    <!-- CAPTURA -->
+    <section class="panel active" id="panel-capture">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / REGISTRO</p>
+          <h2>¿Cómo quieres registrar?</h2>
+        </div>
+        <p class="muted">Selecciona una modalidad.</p>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card selected" data-mode="dual">
+          <span class="mode-icon">↗ ↘</span>
+          <strong>Dos planos en vivo</strong>
+          <small>Conecta dos dispositivos para registrar el mismo intento desde frontal y sagital.</small>
+        </button>
+
+        <button class="mode-card" data-mode="upload">
+          <span class="mode-icon">⇧</span>
+          <strong>Subir videos</strong>
+          <small>Carga videos frontal y sagital grabados previamente.</small>
+        </button>
+
+        <button class="mode-card" data-mode="single">
+          <span class="mode-icon">▣</span>
+          <strong>Un solo plano</strong>
+          <small>Trabaja con un video cuando solo tengas una vista disponible.</small>
+        </button>
+      </div>
+
+      <!-- GRABACIÓN DUAL -->
+      <div class="mode-content" id="mode-dual">
+        <h3>Grabación simultánea</h3>
+        <p class="muted">
+          Un dispositivo crea la sesión y el segundo se une mediante un código.
+        </p>
+
+        <div class="dual-grid">
+
+          <article class="inner-card">
+            <span class="step">DISPOSITIVO PRINCIPAL</span>
+            <h4>Crear sesión</h4>
+
+            <label for="hostPlane">Vista de esta cámara</label>
+            <select id="hostPlane">
+              <option value="frontal">Frontal</option>
+              <option value="sagital">Sagital</option>
+            </select>
+
+            <button class="primary" id="createSession">
+              Crear código de sesión
+            </button>
+
+            <div class="code-display hidden" id="hostCodeWrap">
+              <span>CÓDIGO DE SESIÓN</span>
+              <strong id="hostCode">—</strong>
+              <small id="hostStatus">Esperando segundo dispositivo…</small>
+            </div>
+
+            <video id="localVideo" autoplay muted playsinline></video>
+
+            <div class="button-row">
+              <button class="secondary" id="startHostCamera">Activar cámara</button>
+              <button class="secondary" id="stopHostCamera">Apagar cámara</button>
+            </div>
+          </article>
+
+          <article class="inner-card">
+            <span class="step">SEGUNDO DISPOSITIVO</span>
+            <h4>Unirse a sesión</h4>
+
+            <label for="joinCode">Código de sesión</label>
+            <input id="joinCode" placeholder="Ej. BK-A83F91D2">
+
+            <label for="guestPlane">Vista de esta cámara</label>
+            <select id="guestPlane">
+              <option value="sagital">Sagital</option>
+              <option value="frontal">Frontal</option>
+            </select>
+
+            <button class="primary" id="joinSession">
+              Unirse a la sesión
+            </button>
+
+            <p class="small-note" id="guestStatus">
+              Primero crea la sesión en el dispositivo principal.
+            </p>
+
+            <video id="remoteVideo" autoplay muted playsinline></video>
+
+            <div class="button-row">
+              <button class="secondary" id="startGuestCamera">Activar cámara</button>
+              <button class="secondary" id="stopGuestCamera">Apagar cámara</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="record-bar">
+          <div>
+            <strong>Grabación coordinada</strong>
+            <p class="muted">
+              Inicia y detén ambos registros desde el dispositivo principal.
+            </p>
+          </div>
+          <div class="button-row">
+            <button class="primary" id="startRecording" disabled>
+              Iniciar ambos registros
+            </button>
+            <button class="secondary" id="stopRecording" disabled>
+              Detener y guardar
+            </button>
+          </div>
+        </div>
+
+        <div class="notice">
+          <strong>Marca de sincronización:</strong>
+          antes de realizar el movimiento, hagan una palmada que pueda ser
+          registrada por ambas cámaras. Esto ayudará a alinear los videos
+          posteriormente. El inicio coordinado por internet no garantiza
+          sincronización exacta cuadro a cuadro.
+        </div>
+      </div>
+
+      <!-- SUBIR DOS VIDEOS -->
+      <div class="mode-content hidden" id="mode-upload">
+        <h3>Cargar dos planos</h3>
+        <p class="muted">
+          Selecciona los videos correspondientes al mismo intento.
+        </p>
+
+        <div class="upload-grid">
+          <label class="upload-box">
+            <span>＋</span>
+            <strong>Video frontal</strong>
+            <small>Selecciona el video frontal</small>
+            <input type="file" id="frontFile" accept="video/*">
+          </label>
+
+          <label class="upload-box">
+            <span>＋</span>
+            <strong>Video sagital</strong>
+            <small>Selecciona el video sagital</small>
+            <input type="file" id="sideFile" accept="video/*">
+          </label>
+        </div>
+
+        <div class="video-grid">
+          <video id="frontPreview" controls playsinline></video>
+          <video id="sidePreview" controls playsinline></video>
+        </div>
+      </div>
+
+      <!-- VIDEO ÚNICO -->
+      <div class="mode-content hidden" id="mode-single">
+        <h3>Cargar un plano</h3>
+        <p class="muted">
+          Selecciona la vista disponible para continuar.
+        </p>
+
+        <label class="upload-box single-upload">
+          <span>＋</span>
+          <strong>Seleccionar video</strong>
+          <small>El análisis dependerá de la vista y calidad del registro.</small>
+          <input type="file" id="singleFile" accept="video/*">
+        </label>
+
+        <video id="singlePreview" class="single-preview" controls playsinline></video>
+      </div>
+    </section>
+
+    <!-- ANÁLISIS -->
+    <section class="panel" id="panel-analysis">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / EXPLORACIÓN</p>
+          <h2>Análisis del movimiento</h2>
+        </div>
+        <p class="muted">Estimaciones exploratorias desde video 2D.</p>
+      </div>
+
+      <div class="analysis-toolbar">
+        <label>
+          Video a analizar
+          <select id="analysisSource">
+            <option value="front">Frontal</option>
+            <option value="side">Sagital</option>
+            <option value="single">Video único</option>
+          </select>
+        </label>
+        <button class="primary" id="loadPose">Preparar análisis</button>
+      </div>
+
+      <div class="analysis-layout">
+        <div class="video-analysis">
+          <video id="analysisVideo" controls playsinline></video>
+
+          <div class="button-row">
+            <button class="secondary" id="prevFrame">← 1 cuadro</button>
+            <button class="secondary" id="nextFrame">1 cuadro →</button>
+            <button class="secondary" id="markTime">Marcar instante</button>
+          </div>
+
+          <p class="small-note" id="analysisStatus">
+            Carga un video en la pestaña Captura.
+          </p>
+
+          <div class="marker-list" id="markerList">
+            Marcas manuales: ninguna
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <span>Inclinación del tronco</span>
+            <strong id="trunkMetric">—</strong>
+            <small>Estimación respecto a la vertical</small>
+          </div>
+
+          <div class="metric-card">
+            <span>Ángulo del codo</span>
+            <strong id="elbowMetric">—</strong>
+            <small>Según visibilidad de los puntos corporales</small>
+          </div>
+
+          <div class="metric-card">
+            <span>Visibilidad de pose</span>
+            <strong id="visibilityMetric">—</strong>
+            <small>Calidad de detección del modelo</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>Variables durante el video</h3>
+            <p class="muted">Cada punto corresponde a un cuadro analizado.</p>
+          </div>
+          <button class="secondary" id="exportCsv" disabled>
+            Exportar CSV
+          </button>
+        </div>
+
+        <canvas id="plot" width="1000" height="300"></canvas>
+        <p class="small-note" id="plotNote">
+          El gráfico aparecerá después de procesar el video.
+        </p>
+      </div>
+
+      <div class="notice">
+        Los ángulos son estimaciones en 2D. Pueden verse afectados por la
+        posición de la cámara, oclusiones, ropa, iluminación y detección
+        de puntos corporales. No equivalen a una medición clínica validada.
+      </div>
+    </section>
+
+    <!-- PROTOCOLO -->
+    <section class="panel" id="panel-about">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">03 / INFORMACIÓN</p>
+          <h2>Protocolo y límites</h2>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <article class="inner-card">
+          <h3>Registro recomendado</h3>
+          <ul>
+            <li>Ubicar la cámara estable.</li>
+            <li>Mostrar el cuerpo completo.</li>
+            <li>Evitar que otras personas tapen los segmentos.</li>
+            <li>Registrar el mismo intento desde frontal y sagital.</li>
+            <li>Realizar una marca común de sincronización.</li>
+          </ul>
+        </article>
+
+        <article class="inner-card">
+          <h3>Qué entrega este prototipo</h3>
+          <ul>
+            <li>Reproducción y revisión de videos.</li>
+            <li>Detección de puntos corporales con MediaPipe Pose.</li>
+            <li>Estimaciones exploratorias de ángulos 2D.</li>
+            <li>Exportación de datos a CSV.</li>
+            <li>Marcas manuales de instantes relevantes.</li>
+          </ul>
+        </article>
+
+        <article class="inner-card">
+          <h3>Qué no debe concluirse</h3>
+          <ul>
+            <li>No entrega diagnósticos ni puntos de corte clínicos.</li>
+            <li>No calcula centro de masa corporal validado.</li>
+            <li>No convierte píxeles a centímetros sin calibración.</li>
+            <li>No garantiza sincronización exacta.</li>
+            <li>No reemplaza sistemas instrumentados.</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="citation-note">
+        Proyecto académico en desarrollo. El procesamiento de pose se realiza
+        en el navegador mediante MediaPipe. La conexión de cámaras utiliza
+        PeerJS.
+      </p>
+    </section>
+
+    <footer>
+      <span>BIOKINETIC LAB</span>
+      <span>Prototipo académico · Human Movement Analysis</span>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+  </html>
